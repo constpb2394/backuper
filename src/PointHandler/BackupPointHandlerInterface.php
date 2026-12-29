@@ -7,6 +7,9 @@ use Constpb\Backuper\Exception\HandlerException;
 
 interface BackupPointHandlerInterface
 {
+    /**
+     * @throws HandlerException
+     */
     public function isDir(BackupPoint $backupPoint): bool;
 
     /**
@@ -16,12 +19,18 @@ interface BackupPointHandlerInterface
      */
     public function getDirContent(BackupPoint $backupPoint): array;
 
-    public function createDir(string $path): bool;
+    /**
+     * @throws HandlerException
+     */
+    public function createDir(BackupPoint $backupPoint): string;
 
     /**
      * @throws HandlerException
      */
     public function getFile(BackupPoint $backupPoint): string;
 
-    public function writeFile(string $localFilePath, BackupPoint $target): bool;
+    /**
+     * @throws HandlerException
+     */
+    public function writeFile(string $localFilePath, BackupPoint $target): string;
 }
