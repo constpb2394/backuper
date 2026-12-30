@@ -1,0 +1,100 @@
+<?php
+
+use Constpb\Backuper\BackupPoint\GoogleDriveBackupPoint;
+use Constpb\Backuper\Exception\BackuperException;
+use Constpb\Backuper\PointHandler\GoogleDriveBackupPointHandler;
+use Google\Client;
+use Google\Service\Drive;
+use PHPUnit\Framework\TestCase;
+
+class GoogleHandlerTest extends TestCase
+{
+
+    public const string GOOGLE_CONFIG = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'google-client-config.json';
+
+    public function setUp(): void
+    {
+        $this->handler = GoogleDriveBackupPointHandler::getInstance();
+
+        $this->client = new Client();
+
+        try {
+            $this->client->setAuthConfig(self::GOOGLE_CONFIG);
+        } catch (Exception $exception) {
+            throw new BackuperException($exception->getMessage(), $exception->getCode(), $exception);
+        }
+
+        $this->client->addScope(Drive::DRIVE);
+        $this->client->useApplicationDefaultCredentials();
+
+    }
+
+    public function testIsDir()
+    {
+        $point = new GoogleDriveBackupPoint(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1',
+            $this->client);
+
+        $result = $this->handler->isDir($point);
+
+        $this->assertTrue($result);
+    }
+
+    public function testGetDirContent()
+    {
+        $point = new GoogleDriveBackupPoint(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1',
+            $this->client);
+
+        $result = $this->handler->getDirContent($point);
+
+        $this->assertIsArray($result);
+        $this->assertCount(2, $result);
+        $this->assertEquals(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1' .
+            DIRECTORY_SEPARATOR . 'test1_1_1',
+            $result[0]->getUri()
+        );
+        $this->assertEquals(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1' .
+            DIRECTORY_SEPARATOR . 'file1_1.txt',
+            $result[1]->getUri()
+        );
+    }
+
+    public function testCreateFolder()
+    {
+        $point = new GoogleDriveBackupPoint(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1'.
+            DIRECTORY_SEPARATOR . 'test1_1_1' .
+            DIRECTORY_SEPARATOR . 'created_folder',
+            $this->client);
+
+        $result = $this->handler->createDir($point);
+
+        $this->assertTrue($this->handler->isDir($point));
+
+        $drive = new Drive($point->getClient());
+        $drive->files->delete($result);
+    }
+
+    public function testGetFile()
+    {
+        $point = new GoogleDriveBackupPoint(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1'.
+            DIRECTORY_SEPARATOR . 'file1_1.txt',
+            $this->client);
+
+        $result = $this->handler->getFile($point);
+
+        $this->assertFileExists($result);
+
+         unlink($result);
+    }
+}
