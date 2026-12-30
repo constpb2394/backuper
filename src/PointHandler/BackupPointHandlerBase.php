@@ -4,7 +4,7 @@ namespace Constpb\Backuper\PointHandler;
 
 class BackupPointHandlerBase
 {
-    private static $instance;
+    private static array $instances;
 
     private function __construct()
     { }
@@ -14,10 +14,10 @@ class BackupPointHandlerBase
 
     public static function getInstance(): static
     {
-        if (!isset(self::$instance)) {
-            self::$instance = new static();
+        if (!isset(static::$instances[static::class])) {
+            static::$instances[static::class] = new static();
         }
 
-        return self::$instance;
+        return static::$instances[static::class];
     }
 }
