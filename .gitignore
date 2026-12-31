@@ -1,4 +1,5 @@
 .idea
 vendor
 tmp
-google-client-config.json
+google_client_secret.json
+google_token.json

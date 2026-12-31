@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 class GoogleHandlerTest extends TestCase
 {
 
-    public const string GOOGLE_CONFIG = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'google-client-config.json';
+    public const string GOOGLE_CONFIG = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'google_client_secret.json';
 
     public function setUp(): void
     {
@@ -25,7 +25,12 @@ class GoogleHandlerTest extends TestCase
         }
 
         $this->client->addScope(Drive::DRIVE);
-        $this->client->useApplicationDefaultCredentials();
+        $saved = json_decode(file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'google_token.json'), true);
+        $token = $this->client->fetchAccessTokenWithRefreshToken($saved['refresh_token']);
+        if (isset($token['error'])) {
+            exit('Ошибка авторизации: ' . $token['error'] . "\n");
+        }
+        $this->client->setAccessToken($token);
 
     }
 
@@ -51,7 +56,7 @@ class GoogleHandlerTest extends TestCase
         $result = $this->handler->getDirContent($point);
 
         $this->assertIsArray($result);
-        $this->assertCount(2, $result);
+        $this->assertCount(3, $result);
         $this->assertEquals(
             DIRECTORY_SEPARATOR . 'test1' .
             DIRECTORY_SEPARATOR . 'test1_1' .

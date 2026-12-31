@@ -244,7 +244,6 @@ class GoogleDriveBackupPointHandler extends BackupPointHandlerBase implements Ba
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mimeType = $finfo->file($localFilePath);
 
-        // If detection fails, fallback to a generic binary type
         if ($mimeType === false) {
             $mimeType = 'application/octet-stream';
         }
