@@ -13,7 +13,7 @@ use GuzzleHttp\Psr7\Response;
 
 class GoogleDriveBackupPointHandler extends BackupPointHandlerBase implements BackupPointHandlerInterface
 {
-    public const string TMP_FILE_DIR = __DIR__ . './../../var/tmp/files/';
+    public const string TMP_FILE_DIR = __DIR__ . '/../../tmp/files/';
 
     /**
      * @inheritDoc
@@ -207,7 +207,15 @@ class GoogleDriveBackupPointHandler extends BackupPointHandlerBase implements Ba
 
         $localFilePath = self::TMP_FILE_DIR . $file->getName();
 
-        file_put_contents($localFilePath, $content);
+        if (!is_dir(dirname($localFilePath))) {
+            mkdir(dirname($localFilePath), 0766, true);
+        }
+
+         $result = file_put_contents($localFilePath, $content);
+
+         if ($result === false) {
+             throw new HandlerException("Error writing file " . $localFilePath);
+         }
 
         return $localFilePath;
     }

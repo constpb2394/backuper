@@ -94,7 +94,25 @@ class GoogleHandlerTest extends TestCase
         $result = $this->handler->getFile($point);
 
         $this->assertFileExists($result);
+    }
 
-         unlink($result);
+    public function testWriteFile()
+    {
+        $source = new GoogleDriveBackupPoint(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1'.
+            DIRECTORY_SEPARATOR . 'file_1_1_write.txt',
+            $this->client);
+
+        $target = new GoogleDriveBackupPoint(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_2',
+            $this->client);
+
+        $path = $this->handler->getFile($source);
+
+        $this->handler->writeFile($path, $target);
+
+        $this->assertTrue(true);
     }
 }

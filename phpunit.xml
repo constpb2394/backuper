@@ -7,5 +7,13 @@
         <testsuite name="unit">
             <directory>tests</directory>
         </testsuite>
+        <testsuite name="common">
+            <file>tests/BackuperTest.php</file>
+            <file>tests/BackupPointsMapperTest.php</file>
+            <file>tests/UnitPreprocessorTest.php</file>
+        </testsuite>
+        <testsuite name="google">
+            <file>tests/GoogleHandlerTest.php</file>
+        </testsuite>
     </testsuites>
 </phpunit>
