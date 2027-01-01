@@ -16,5 +16,5 @@ $token = $client->fetchAccessTokenWithAuthCode($code);
 if (isset($token['error'])) {
     exit('Ошибка: ' . ($token['error_description'] ?? $token['error']) . "\n");
 }
-file_put_contents(__DIR__ . '/google_token.json', json_encode($token));
+file_put_contents(__DIR__ . '/google_access_token.json', json_encode($token));
 echo "Готово\n";

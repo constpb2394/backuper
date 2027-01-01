@@ -25,7 +25,7 @@ class GoogleHandlerTest extends TestCase
         }
 
         $this->client->addScope(Drive::DRIVE);
-        $saved = json_decode(file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'google_token.json'), true);
+        $saved = json_decode(file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'google_access_token.json'), true);
         $token = $this->client->fetchAccessTokenWithRefreshToken($saved['refresh_token']);
         if (isset($token['error'])) {
             exit('Ошибка авторизации: ' . $token['error'] . "\n");
@@ -60,14 +60,19 @@ class GoogleHandlerTest extends TestCase
         $this->assertEquals(
             DIRECTORY_SEPARATOR . 'test1' .
             DIRECTORY_SEPARATOR . 'test1_1' .
-            DIRECTORY_SEPARATOR . 'test1_1_1',
+            DIRECTORY_SEPARATOR . 'file_1_1_write.txt',
             $result[0]->getUri()
+        );$this->assertEquals(
+            DIRECTORY_SEPARATOR . 'test1' .
+            DIRECTORY_SEPARATOR . 'test1_1' .
+            DIRECTORY_SEPARATOR . 'test1_1_1',
+            $result[1]->getUri()
         );
         $this->assertEquals(
             DIRECTORY_SEPARATOR . 'test1' .
             DIRECTORY_SEPARATOR . 'test1_1' .
             DIRECTORY_SEPARATOR . 'file1_1.txt',
-            $result[1]->getUri()
+            $result[2]->getUri()
         );
     }
 

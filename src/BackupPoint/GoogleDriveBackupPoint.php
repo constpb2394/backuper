@@ -15,17 +15,6 @@ class GoogleDriveBackupPoint extends BackupPoint
         private readonly Client $client,
     ) {
         parent::__construct($this->uri);
-
-//        $this->client = new Client();
-//
-//        try {
-//            $this->client->setAuthConfig($this->clientConfigPath);
-//        } catch (Exception $exception) {
-//            throw new BackuperException($exception->getMessage(), $exception->getCode(), $exception);
-//        }
-//
-//        $this->client->addScope(Drive::DRIVE);
-//        $this->client->useApplicationDefaultCredentials();
     }
 
     public function getClient(): Client
