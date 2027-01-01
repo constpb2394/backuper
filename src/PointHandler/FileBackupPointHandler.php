@@ -5,9 +5,8 @@ namespace Constpb\Backuper\PointHandler;
 use Constpb\Backuper\BackupPoint\BackupPoint;
 use Constpb\Backuper\BackupPoint\FileBackupPoint;
 use Constpb\Backuper\Exception\HandlerException;
-use Constpb\Backuper\PointHandler\BackupPointHandlerInterface;
 
-class FileBackupPointHandler implements BackupPointHandlerInterface
+class FileBackupPointHandler extends BackupPointHandlerBase implements BackupPointHandlerInterface
 {
 
     public function isDir(BackupPoint $backupPoint): bool
@@ -42,9 +41,9 @@ class FileBackupPointHandler implements BackupPointHandlerInterface
         return $points;
     }
 
-    public function createDir(string $path): bool
+    public function createDir(BackupPoint $backupPoint): string
     {
-        return mkdir(dirname($path), 0766, true);
+        return mkdir(dirname($backupPoint->getUri()), 0766, true);
     }
 
     public function getFile(BackupPoint $backupPoint): string
@@ -56,9 +55,12 @@ class FileBackupPointHandler implements BackupPointHandlerInterface
         return $backupPoint->getUri();
     }
 
-    public function writeFile(string $localFilePath, BackupPoint $target): bool
+    /**
+     * @inheritDoc
+     */
+    public function writeFile(string $localFilePath, BackupPoint $target): string
     {
-        $this->createDir($target->getUri());
+        $this->createDir($target);
 
         return copy($localFilePath, $target->getUri());
     }
